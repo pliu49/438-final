@@ -1,8 +1,0 @@
-node_modules
-dist
-.env
-.env.local
-.DS_Store
-server/data/vapid-keys.json
-server/data/push-reminders.json
-server/data/*.tmp.json
