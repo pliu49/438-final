@@ -1,0 +1,102 @@
+import 'dotenv/config';
+import express from 'express';
+import { readCrawled } from './crawledStore.js';
+import { getSampleEvents } from './sampleEvents.js';
+import { addCommunityEvent, getCommunityEvent, listCommunityEvents } from './communityStore.js';
+import { validateNewEvent } from './validate.js';
+import { haversineMiles } from '../src/utils/distance.js';
+import { toLocalIso } from '../src/utils/dates.js';
+
+const PORT = Number(process.env.PORT) || 3001;
+const MAX_RANGE_MILES = 100;
+
+const app = express();
+app.use(express.json());
+
+// Crawled events, or the sample events until the crawler has saved some.
+async function providerEvents() {
+  const crawled = await readCrawled();
+  if (crawled.events.length > 0) return { events: crawled.events, isSample: false, crawled };
+  return { events: getSampleEvents(), isSample: true, crawled };
+}
+
+// Quick check that the API is up, and where its events come from.
+app.get('/api/health', async (req, res) => {
+  const { isSample, crawled } = await providerEvents();
+  res.json({
+    ok: true,
+    provider: isSample ? 'sample' : 'crawled',
+    crawledAt: crawled.crawledAt,
+    sources: crawled.sources.map(({ id, name, ok, count, error, crawledAt }) => ({ id, name, ok, count, error, crawledAt })),
+  });
+});
+
+// GET /api/events?lat=47.6&lng=-122.3&range=50
+// Upcoming events near a point: crawled events (or samples before the first crawl) plus community events.
+app.get('/api/events', async (req, res) => {
+  const lat = Number(req.query.lat);
+  const lng = Number(req.query.lng);
+  const range = Math.min(Number(req.query.range) || 50, MAX_RANGE_MILES);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    res.status(400).json({ error: 'lat and lng query parameters are required numbers.' });
+    return;
+  }
+
+  try {
+    const { events: provided, isSample } = await providerEvents();
+    const now = toLocalIso(new Date());
+    // An all-day event stays listed for the whole of its day.
+    const upcoming = (event) => (event.allDay ? event.startsAt.slice(0, 10) >= now.slice(0, 10) : event.startsAt >= now);
+    const nearby = (event) => upcoming(event) && haversineMiles({ lat, lng }, event) <= range;
+    const community = await listCommunityEvents();
+    const events = [...provided, ...community].filter(nearby).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    res.json({ events, isSample });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Could not read the saved events.' });
+  }
+});
+
+// GET /api/events/:id — one event from whichever source it came from.
+app.get('/api/events/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    let event;
+    if (id.startsWith('community-')) event = await getCommunityEvent(id);
+    else if (id.startsWith('sample-')) event = getSampleEvents().find((item) => item.id === id);
+    else event = (await readCrawled()).events.find((item) => item.id === id);
+
+    if (!event) {
+      res.status(404).json({ error: 'Event not found.' });
+      return;
+    }
+    res.json(event);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Could not read the saved events.' });
+  }
+});
+
+// POST /api/events — add a community event. Body: title, startsAt, venueName, lat, lng, category,
+// and optionally city, price, url. Returns the saved event with its new id.
+app.post('/api/events', async (req, res) => {
+  const { value, errors } = validateNewEvent(req.body ?? {});
+  if (errors.length > 0) {
+    res.status(400).json({ error: 'Invalid event.', fields: errors });
+    return;
+  }
+  const saved = await addCommunityEvent(value);
+  res.status(201).json(saved);
+});
+
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: `No API route for ${req.method} ${req.originalUrl}` });
+});
+
+app.listen(PORT, async () => {
+  const { isSample, crawled } = await providerEvents();
+  const provider = isSample
+    ? 'sample events (run npm run crawl to load real ones)'
+    : `${crawled.events.length} crawled events from ${crawled.crawledAt}`;
+  console.log(`Seattle Scout API on http://localhost:${PORT}, using ${provider}`);
+});
