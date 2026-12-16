@@ -140,3 +140,12 @@ Community events are saved in `server/data/community-events.json`.
 - Map tiles come from OpenStreetMap's public server, which does not allow heavy traffic.
 - Venue coordinates in `venues.js` are approximate, which is fine for distance sorting. Feeds rarely include prices, so non-library events show "Price not listed".
 - Only add sources that publish a feed or clearly allow crawling. Many ticketing sites forbid scraping in their terms.
+
+## Deployment
+
+The live site is https://seattle-scout.onrender.com, one Render web service that runs the API and serves the built app (see `render.yaml`).
+
+- **Updates:** push to `main` and Render redeploys.
+- **Events:** the server crawls the UW and library feeds when it starts and then every `CRAWL_EVERY_HOURS` hours.
+- **Staying awake:** `.github/workflows/keep-awake.yml` pings `/api/health` every 10 minutes, because Render's free plan sleeps after 15 minutes without visitors. GitHub can delay scheduled runs, and it pauses them in a repo with no activity for 60 days; re-enable the workflow from the Actions tab if that happens.
+- **Data:** the free plan has no lasting disk, so community events, shared plan links and reminder sign-ups are lost whenever the service restarts or redeploys. Crawled events come back on their own.

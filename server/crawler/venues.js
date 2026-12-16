@@ -27,6 +27,24 @@ export const VENUES = {
   'spl-douglass-truth': { name: 'Douglass-Truth Branch', city: 'Seattle', lat: 47.6043, lng: -122.302, match: ['douglass-truth', 'douglass truth'] },
   'spl-beacon-hill': { name: 'Beacon Hill Branch', city: 'Seattle', lat: 47.5686, lng: -122.3114, match: ['beacon hill branch'] },
   'spl-west-seattle': { name: 'West Seattle Branch', city: 'Seattle', lat: 47.5626, lng: -122.3807, match: ['west seattle branch'] },
+  // Coordinates below are from OpenStreetMap (Nominatim) for each Seattle Public Library branch.
+  'spl-broadview': { name: 'Broadview Branch', city: 'Seattle', lat: 47.7229, lng: -122.3561, match: ['broadview branch'] },
+  'spl-lake-city': { name: 'Lake City Branch', city: 'Seattle', lat: 47.7198, lng: -122.2981, match: ['lake city branch'] },
+  'spl-greenwood': { name: 'Greenwood Branch', city: 'Seattle', lat: 47.6874, lng: -122.3548, match: ['greenwood branch'] },
+  'spl-high-point': { name: 'High Point Branch', city: 'Seattle', lat: 47.5481, lng: -122.3759, match: ['high point branch'] },
+  'spl-rainier-beach': { name: 'Rainier Beach Branch', city: 'Seattle', lat: 47.5213, lng: -122.2705, match: ['rainier beach branch'] },
+  'spl-south-park': { name: 'South Park Branch', city: 'Seattle', lat: 47.5263, lng: -122.3226, match: ['south park branch'] },
+  'spl-newholly': { name: 'NewHolly Branch', city: 'Seattle', lat: 47.539, lng: -122.291, match: ['newholly branch'] },
+  'spl-magnolia': { name: 'Magnolia Branch', city: 'Seattle', lat: 47.6454, lng: -122.4014, match: ['magnolia branch'] },
+  'spl-southwest': { name: 'Southwest Branch', city: 'Seattle', lat: 47.5225, lng: -122.3763, match: ['southwest branch'] },
+  'spl-queen-anne': { name: 'Queen Anne Branch', city: 'Seattle', lat: 47.6338, lng: -122.3628, match: ['queen anne branch'] },
+  'spl-wallingford': { name: 'Wallingford Branch', city: 'Seattle', lat: 47.6612, lng: -122.3388, match: ['wallingford branch'] },
+  'spl-chinatown-id': { name: 'International District/Chinatown Branch', city: 'Seattle', lat: 47.5962, lng: -122.3226, match: ['chinatown branch', 'international district'] },
+  'spl-delridge': { name: 'Delridge Branch', city: 'Seattle', lat: 47.5532, lng: -122.3633, match: ['delridge branch'] },
+  'spl-columbia': { name: 'Columbia Branch', city: 'Seattle', lat: 47.5599, lng: -122.287, match: ['columbia branch'] },
+  'spl-madrona': { name: 'Madrona-Sally Goldmark Branch', city: 'Seattle', lat: 47.6127, lng: -122.29, match: ['madrona'] },
+  'spl-northeast': { name: 'Northeast Branch', city: 'Seattle', lat: 47.6779, lng: -122.2907, match: ['northeast branch'] },
+  'spl-montlake': { name: 'Montlake Branch', city: 'Seattle', lat: 47.6405, lng: -122.3024, match: ['montlake branch'] },
 };
 
 // Online events can't be placed on a map, so the crawler skips them.

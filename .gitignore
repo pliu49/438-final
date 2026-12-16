@@ -7,3 +7,5 @@ server/data/vapid-keys.json
 server/data/push-reminders.json
 server/data/*.tmp.json
 server/data/shared-plans.json
+# Rebuilt by the crawler; the deployed server crawls on its own
+server/data/crawled-events.json

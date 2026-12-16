@@ -22,8 +22,8 @@ export const SOURCES = [
   {
     id: 'spl',
     name: 'Seattle Public Library',
-    // Paste the iCalendar link from the "Subscribe" button at https://www.spl.org/Calendar
-    url: 'PASTE_SPL_ICAL_URL_HERE',
+    // The library's event calendar (https://www.spl.org/event-calendar) is a Trumba calendar named "kalendaro".
+    url: 'https://www.trumba.com/calendars/kalendaro.ics',
     enabled: true,
     price: 0,
     fallbackVenue: null,
