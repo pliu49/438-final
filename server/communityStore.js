@@ -1,8 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { dataFile } from './dataDir.js';
 
 // Community events are kept in a JSON file next to the server. Fine for a class project;
 // a deployed app would keep them in a database such as Firestore.
-const FILE = new URL('./data/community-events.json', import.meta.url);
+const FILE = dataFile('community-events.json');
 
 async function readAll() {
   try {

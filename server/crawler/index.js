@@ -9,8 +9,9 @@ import ical from 'node-ical';
 import { SOURCES } from './sources.js';
 import { normalizeEvent } from './normalize.js';
 import { isAllowedByRobots } from './robots.js';
+import { dataFile } from '../dataDir.js';
 
-const OUTPUT = new URL('../data/crawled-events.json', import.meta.url);
+const OUTPUT = dataFile('crawled-events.json');
 const USER_AGENT = 'SeattleScoutCrawler/0.1 (student class project; reads public event feeds once a day)';
 const DAYS_AHEAD = 60;
 const PAUSE_BETWEEN_SOURCES_MS = 2000;
@@ -145,10 +146,10 @@ async function main() {
     ],
     events,
   };
-  const temp = new URL('../data/crawled-events.tmp.json', import.meta.url);
+  const temp = dataFile('crawled-events.tmp.json');
   await writeFile(temp, `${JSON.stringify(output, null, 2)}\n`);
   await rename(temp, OUTPUT);
-  console.log(`Saved ${events.length} events to server/data/crawled-events.json`);
+  console.log(`Saved ${events.length} events to ${OUTPUT}`);
 }
 
 main().catch((error) => {

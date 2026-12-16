@@ -58,6 +58,27 @@ Test without the internet: `npm run crawl -- --file uw=path/to/saved.ics`. Crawl
 - **Share my plans:** on My Plans, "Share my plans" saves a snapshot of the list on the API and shares a link to it. Friends who open it see the events by day, can save any of them, and can add them all to their calendar.
 - **Link previews:** shared links go through `/share/...` on the API, which returns the event's title, date and venue as Open Graph tags, so sites like Facebook and LinkedIn show a preview card. Those sites can only read previews from a public address, so previews appear once the app is deployed. Set `PUBLIC_URL` (API) and `VITE_PUBLIC_URL` (app) to that address. In development Vite forwards `/share/...` to the API.
 
+## Deploy (Render)
+
+One web service runs the API and also serves the built React app, so the whole site has one address and share links work. `npm run build` puts the app in `dist/`, and `npm start` serves it with the API.
+
+1. Make sure `server/crawler/sources.js` has the library's iCal link, then push the project to GitHub.
+2. On your computer run `npx web-push generate-vapid-keys` and keep the two keys for step 4.
+3. In the Render dashboard choose **New > Blueprint**, connect GitHub, and pick this repository. Render reads `render.yaml`: build `npm install && npm run build`, start `npm start`, health check `/api/health`, Node 22, crawl every 24 hours.
+4. When Render asks, paste `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (`mailto:` plus your email). Keys set here stay the same across restarts, so push subscriptions keep working.
+5. If you use Firebase, add the `VITE_FIREBASE_*` variables in the service's Environment tab, then add the Render address under Firebase > Authentication > Settings > Authorized domains.
+6. Open `https://<your-service>.onrender.com/api/health` to check the API, then the site itself.
+
+Share links and previews use the site's own address automatically; set `PUBLIC_URL` and `VITE_PUBLIC_URL` only for a custom domain.
+
+On Render's free plan the service sleeps after 15 minutes without visits (about a minute to wake) and loses saved files when it sleeps, restarts or redeploys. Crawled events are rebuilt by the crawl at startup, but community events, shared plan links and push subscriptions are lost. To keep them, attach a persistent disk (paid) and set `DATA_DIR` to its mount path, or move the stores to a database such as Firestore.
+
+| Setting | Purpose |
+| --- | --- |
+| `CRAWL_EVERY_HOURS` | When set, the API runs the crawler at startup (if events are missing or older than this) and then on this interval |
+| `DATA_DIR` | Folder for the JSON data files (default `server/data`) |
+| `PUBLIC_URL`, `VITE_PUBLIC_URL` | Public address for share links, only needed with a custom domain |
+
 ## Firebase keys (optional)
 
 Edit `.env` (it is ignored by git) and replace each `VITE_FIREBASE_*` value with your Firebase web app config (Project settings, Your apps). Turn on Email/Password sign-in and create a Firestore database, then restart `npm run dev`. Without them, saved plans and the profile stay in this browser.

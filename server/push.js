@@ -5,10 +5,11 @@
 // project or other account is needed. Set PUSH_DRY_RUN=1 to log reminders instead of sending them.
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import webpush from 'web-push';
+import { dataFile } from './dataDir.js';
 import { seattleIsoToDate, formatTime } from '../src/utils/dates.js';
 
-const KEYS_FILE = new URL('./data/vapid-keys.json', import.meta.url);
-const STORE_FILE = new URL('./data/push-reminders.json', import.meta.url);
+const KEYS_FILE = dataFile('vapid-keys.json');
+const STORE_FILE = dataFile('push-reminders.json');
 const CHECK_EVERY_MS = 30 * 1000;
 const MAX_EVENTS = 200;
 const LEAD_TIMES = [15, 60, 180, 1440]; // minutes: 15 min, 1 hour, 3 hours, 1 day
@@ -24,7 +25,7 @@ async function loadKeys() {
   } catch {
     const keys = webpush.generateVAPIDKeys();
     await writeFile(KEYS_FILE, `${JSON.stringify(keys, null, 2)}\n`);
-    console.log('Created push keys in server/data/vapid-keys.json (keep this file private).');
+    console.log(`Created push keys in ${KEYS_FILE} (keep this file private).`);
     return keys;
   }
 }
@@ -44,7 +45,7 @@ function updateStore(change) {
   writing = writing.then(async () => {
     const store = await readStore();
     const result = await change(store);
-    const temp = new URL('./data/push-reminders.tmp.json', import.meta.url);
+    const temp = dataFile('push-reminders.tmp.json');
     await writeFile(temp, `${JSON.stringify(store, null, 2)}\n`);
     await rename(temp, STORE_FILE);
     return result;

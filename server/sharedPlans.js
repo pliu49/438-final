@@ -1,10 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { CATEGORIES } from '../src/utils/categories.js';
+import { dataFile } from './dataDir.js';
 
 // Shared plan lists: a snapshot of someone's saved events behind a short random id, so a friend
 // can open the list without signing in. Kept in a JSON file like community events.
-const FILE = new URL('./data/shared-plans.json', import.meta.url);
+const FILE = dataFile('shared-plans.json');
 const MAX_EVENTS = 50;
 const LOCAL_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
 
@@ -22,7 +23,7 @@ function update(change) {
   writing = writing.then(async () => {
     const all = await readAll();
     const result = change(all);
-    const temp = new URL('./data/shared-plans.tmp.json', import.meta.url);
+    const temp = dataFile('shared-plans.tmp.json');
     await writeFile(temp, `${JSON.stringify(all, null, 2)}\n`);
     await rename(temp, FILE);
     return result;

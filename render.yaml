@@ -1,0 +1,24 @@
+# Render Blueprint: in the Render dashboard choose New > Blueprint and pick this repository.
+# One web service runs the API and also serves the built React app.
+services:
+  - type: web
+    name: seattle-scout
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Crawl the UW and library feeds when the server starts and then once a day.
+      - key: CRAWL_EVERY_HOURS
+        value: "24"
+      # Push reminder keys. Make them on your computer with: npx web-push generate-vapid-keys
+      # Render asks for these values when you create the Blueprint; they never go in git.
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false

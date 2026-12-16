@@ -10,11 +10,17 @@ import { buildCalendarFile, calendarFileName } from '../src/utils/calendarExport
 import { setUpPush } from './push.js';
 import { createSharedPlan, getSharedPlan } from './sharedPlans.js';
 import { registerSharePreviews } from './sharePreview.js';
+import { scheduleCrawls } from './scheduledCrawl.js';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT) || 3001;
 const MAX_RANGE_MILES = 100;
 
 const app = express();
+// Hosts like Render sit behind a proxy that handles https; trust it so req.protocol is "https"
+// and share-preview links come out right.
+app.set('trust proxy', 1);
 app.use(express.json());
 
 // Crawled events, or the sample events until the crawler has saved some.
@@ -142,10 +148,21 @@ app.use('/api', (req, res) => {
   res.status(404).json({ error: `No API route for ${req.method} ${req.originalUrl}` });
 });
 
+// In production (after npm run build), this server also sends the React app, so the whole site
+// has one address. During development Vite serves the app instead and this does nothing.
+const DIST = fileURLToPath(new URL('../dist', import.meta.url));
+if (existsSync(DIST)) {
+  app.use(express.static(DIST));
+  // App pages like /plans or /events/abc are React routes: answer them with index.html.
+  app.get('*', (req, res) => res.sendFile(`${DIST}/index.html`));
+}
+
 app.listen(PORT, async () => {
   const { isSample, crawled } = await providerEvents();
   const provider = isSample
     ? 'sample events (run npm run crawl to load real ones)'
     : `${crawled.events.length} crawled events from ${crawled.crawledAt}`;
   console.log(`Seattle Scout API on http://localhost:${PORT}, using ${provider}`);
+  if (existsSync(DIST)) console.log('Also serving the built app from dist/.');
+  scheduleCrawls();
 });
