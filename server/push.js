@@ -16,9 +16,19 @@ const LEAD_TIMES = [15, 60, 180, 1440]; // minutes: 15 min, 1 hour, 3 hours, 1 d
 const DRY_RUN = process.env.PUSH_DRY_RUN === '1';
 
 // ---------- VAPID keys: from .env, else generated once and kept in server/data ----------
+// Values pasted into a host's settings often pick up spaces, line breaks or quotes.
+const cleanKey = (value) => (value ?? '').replace(/[\s"']/g, '');
+
+// "you@uw.edu" -> "mailto:you@uw.edu"; a value that's already mailto: or https: is kept.
+function vapidSubject() {
+  const value = (process.env.VAPID_SUBJECT ?? '').trim();
+  if (!value) return 'mailto:seattle-scout@example.com';
+  return /^(mailto:|https:\/\/)/.test(value) ? value : `mailto:${value}`;
+}
+
 async function loadKeys() {
   if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
-    return { publicKey: process.env.VAPID_PUBLIC_KEY, privateKey: process.env.VAPID_PRIVATE_KEY };
+    return { publicKey: cleanKey(process.env.VAPID_PUBLIC_KEY), privateKey: cleanKey(process.env.VAPID_PRIVATE_KEY) };
   }
   try {
     return JSON.parse(await readFile(KEYS_FILE, 'utf8'));
@@ -151,7 +161,16 @@ async function sendDueReminders() {
 // ---------- Routes ----------
 export async function setUpPush(app) {
   const keys = await loadKeys();
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:seattle-scout@example.com', keys.publicKey, keys.privateKey);
+  try {
+    webpush.setVapidDetails(vapidSubject(), keys.publicKey, keys.privateKey);
+  } catch (error) {
+    // A bad key turns reminders off; it must not stop the rest of the site from starting.
+    console.error(`Push reminders are OFF: ${error.message}. Check VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT.`);
+    app.all('/api/push/*', (req, res) => {
+      res.status(503).json({ error: 'Reminders are not available on this server right now.' });
+    });
+    return;
+  }
 
   // GET /api/push/key — the public key browsers need to subscribe.
   app.get('/api/push/key', (req, res) => {
