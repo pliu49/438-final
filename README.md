@@ -46,6 +46,18 @@ What the crawler does:
 
 Test without the internet: `npm run crawl -- --file uw=path/to/saved.ics`. Crawl one source: `npm run crawl -- --only spl`.
 
+## Calendar and reminders
+
+- **Calendar view:** My Plans has a List / Calendar switch. The calendar shows saved events by month; click a day to list its events.
+- **Add to your calendar:** each event page has "Add to calendar (.ics)" (Apple Calendar, Outlook, phone calendars) and "Google Calendar". My Plans has "Download all (.ics)". Files use Seattle time, assume 2 hours when an event has no end time, and include a 1-hour alarm.
+- **Push reminders:** on My Plans, "Turn on reminders" asks the browser for permission and subscribes it. The API then sends a notification 15 minutes to 1 day before each saved event, even when the tab is closed (the browser must be running). It uses the Web Push standard through the `web-push` package: the API creates its keys in `server/data/vapid-keys.json` on first start (keep that file private), and stores reminders in `server/data/push-reminders.json`. Reminders work in Chrome, Edge, Firefox and Safari on a Mac on `localhost`, not in private windows; on an iPhone the site has to be added to the Home Screen and served over https. Run the API with `PUSH_DRY_RUN=1` to log reminders instead of sending them.
+
+## Sharing
+
+- **Share an event:** every event card and event page has a Share button. On phones it opens the device's share sheet (Messages, Instagram, WhatsApp and any other installed app). On a computer it opens a menu: X, Facebook, LinkedIn, Reddit, WhatsApp, Email and Copy link. Each site opens with the text and link filled in; the person reviews and posts it themselves.
+- **Share my plans:** on My Plans, "Share my plans" saves a snapshot of the list on the API and shares a link to it. Friends who open it see the events by day, can save any of them, and can add them all to their calendar.
+- **Link previews:** shared links go through `/share/...` on the API, which returns the event's title, date and venue as Open Graph tags, so sites like Facebook and LinkedIn show a preview card. Those sites can only read previews from a public address, so previews appear once the app is deployed. Set `PUBLIC_URL` (API) and `VITE_PUBLIC_URL` (app) to that address. In development Vite forwards `/share/...` to the API.
+
 ## Firebase keys (optional)
 
 Edit `.env` (it is ignored by git) and replace each `VITE_FIREBASE_*` value with your Firebase web app config (Project settings, Your apps). Turn on Email/Password sign-in and create a Firestore database, then restart `npm run dev`. Without them, saved plans and the profile stay in this browser.
@@ -58,6 +70,15 @@ Edit `.env` (it is ignored by git) and replace each `VITE_FIREBASE_*` value with
 | `GET /api/events?lat=47.61&lng=-122.33&range=50` | Upcoming events within `range` miles (max 100): crawled events (or samples before the first crawl), plus community events. Returns `{ events, isSample }`. |
 | `GET /api/events/:id` | One event, or 404 |
 | `POST /api/events` | Adds a community event. Returns it with its new id (201), or 400 with a `fields` list of problems. |
+| `GET /api/events/:id/calendar.ics` | The event as a calendar file to import |
+| `GET /api/push/key` | The public key browsers need to subscribe to push reminders |
+| `PUT /api/push/reminders` | Replaces a browser's reminders. Body: `{ subscription, minutesBefore, events }`; `minutesBefore` is 15, 60, 180 or 1440 |
+| `DELETE /api/push/reminders` | Stops a browser's reminders. Body: `{ endpoint }` |
+| `POST /api/push/test` | Sends one test notification. Body: `{ subscription }` |
+| `POST /api/plans/share` | Saves a snapshot of a plan list for sharing. Body: `{ title?, events }` (up to 50). Returns `{ id, title, createdAt, events }` (201) |
+| `GET /api/plans/shared/:id` | A shared plan list, or 404 |
+| `GET /share/events/:id` | Link-preview page for an event (Open Graph tags), then sends the visitor to `/events/:id` |
+| `GET /share/plans/:id` | Link-preview page for a shared plan list, then sends the visitor to `/shared/:id` |
 
 Every event has the same shape: `id, source, title, startsAt, venueName, city, lat, lng, category, price, url, image, performers`. Crawled events also have `sourceName`, `description` and `allDay`. `source` is a crawler source id (`uw`, `spl`), `sample` or `community`.
 
@@ -76,11 +97,14 @@ Community events are saved in `server/data/community-events.json`.
 ## Structure
 
 - `src/App.jsx`: providers, navigation bar and routes
-- `src/pages/`: Discover, event detail, My Plans, Profile, Sign in
-- `src/components/`: NavBar, FilterBar, ViewToggle, EventList, EventCard, EventMap, SaveButton, DayGroup
+- `src/pages/`: Discover, event detail, My Plans, Profile, Sign in, Shared plans
+- `src/components/`: NavBar, FilterBar, ViewToggle, EventList, EventCard, EventMap, SaveButton, DayGroup, CalendarView, AddToCalendar, ReminderSettings, ShareButton
 - `src/api/events.js`: the web app's only connection to the API
 - `src/context/`: sign-in state, and saved plans plus profile
 - `server/index.js`: API routes; `server/crawledStore.js`, `server/sampleEvents.js`, `server/communityStore.js`, `server/validate.js`
+- `server/push.js`: push keys, reminder store, scheduler and `/api/push` routes; `public/sw.js`: the service worker that shows notifications
+- `server/sharedPlans.js` and `server/sharePreview.js`: shared plan lists and link-preview pages; `src/utils/shareLinks.js`: share text and each site's share link
+- `src/utils/calendarExport.js`: builds .ics files and Google Calendar links (shared by the app and the API)
 - `server/crawler/`: `index.js` (the crawl), `sources.js` (feeds), `venues.js` (coordinates), `normalize.js` (feed event to app event), `robots.js`
 - `src/utils/`: date, distance and category helpers shared by the web app and the API
 

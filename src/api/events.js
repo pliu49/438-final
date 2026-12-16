@@ -51,3 +51,22 @@ export async function createEvent(fields) {
   cache.set(event.id, event);
   return event;
 }
+
+// Saves a snapshot of these events on the API and returns the shared list's id.
+export async function shareEventList(events, title) {
+  const { id } = await request('/api/plans/share', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, events }),
+  });
+  return id;
+}
+
+export async function fetchSharedPlan(id) {
+  try {
+    return await request(`/api/plans/shared/${encodeURIComponent(id)}`);
+  } catch (error) {
+    if (error.status === 404) return null;
+    throw error;
+  }
+}

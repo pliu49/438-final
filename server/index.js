@@ -6,6 +6,10 @@ import { addCommunityEvent, getCommunityEvent, listCommunityEvents } from './com
 import { validateNewEvent } from './validate.js';
 import { haversineMiles } from '../src/utils/distance.js';
 import { toLocalIso } from '../src/utils/dates.js';
+import { buildCalendarFile, calendarFileName } from '../src/utils/calendarExport.js';
+import { setUpPush } from './push.js';
+import { createSharedPlan, getSharedPlan } from './sharedPlans.js';
+import { registerSharePreviews } from './sharePreview.js';
 
 const PORT = Number(process.env.PORT) || 3001;
 const MAX_RANGE_MILES = 100;
@@ -57,14 +61,35 @@ app.get('/api/events', async (req, res) => {
   }
 });
 
+// Finds one event by id in whichever store it came from.
+async function findEvent(id) {
+  if (id.startsWith('community-')) return getCommunityEvent(id);
+  if (id.startsWith('sample-')) return getSampleEvents().find((item) => item.id === id) ?? null;
+  return (await readCrawled()).events.find((item) => item.id === id) ?? null;
+}
+
+// GET /api/events/:id/calendar.ics — the event as a calendar file to import.
+app.get('/api/events/:id/calendar.ics', async (req, res) => {
+  try {
+    const event = await findEvent(req.params.id);
+    if (!event) {
+      res.status(404).json({ error: 'Event not found.' });
+      return;
+    }
+    res.set('Content-Type', 'text/calendar; charset=utf-8');
+    res.set('Content-Disposition', `attachment; filename="${calendarFileName(event.title)}"`);
+    res.send(buildCalendarFile([event], { name: event.title }));
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Could not read the saved events.' });
+  }
+});
+
 // GET /api/events/:id — one event from whichever source it came from.
 app.get('/api/events/:id', async (req, res) => {
   const { id } = req.params;
   try {
-    let event;
-    if (id.startsWith('community-')) event = await getCommunityEvent(id);
-    else if (id.startsWith('sample-')) event = getSampleEvents().find((item) => item.id === id);
-    else event = (await readCrawled()).events.find((item) => item.id === id);
+    const event = await findEvent(id);
 
     if (!event) {
       res.status(404).json({ error: 'Event not found.' });
@@ -88,6 +113,30 @@ app.post('/api/events', async (req, res) => {
   const saved = await addCommunityEvent(value);
   res.status(201).json(saved);
 });
+
+// POST /api/plans/share — save a snapshot of someone's plans and return its id. Body: { title?, events }
+app.post('/api/plans/share', async (req, res) => {
+  const result = await createSharedPlan(req.body);
+  if (result.errors) {
+    res.status(400).json({ error: result.errors[0] });
+    return;
+  }
+  res.status(201).json({ id: result.id, ...result.plan });
+});
+
+// GET /api/plans/shared/:id — a shared plan list.
+app.get('/api/plans/shared/:id', async (req, res) => {
+  const plan = await getSharedPlan(req.params.id);
+  if (!plan) {
+    res.status(404).json({ error: 'Shared list not found.' });
+    return;
+  }
+  res.json({ id: req.params.id, ...plan });
+});
+
+registerSharePreviews(app, { findEvent, getSharedPlan });
+
+await setUpPush(app);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: `No API route for ${req.method} ${req.originalUrl}` });

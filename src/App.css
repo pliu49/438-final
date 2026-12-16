@@ -378,6 +378,267 @@ input[type='password'] {
   color: var(--ink);
 }
 
+/* ---------- My Plans: header, reminders, add to calendar ---------- */
+.plans-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plans-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.view-toggle.plans-view-toggle {
+  display: flex;
+}
+
+.reminders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.reminders h2 {
+  font-size: 1rem;
+}
+
+.reminders-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reminders-note {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.reminders-error {
+  color: #b42318;
+}
+
+.reminders-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.add-to-calendar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Share ---------- */
+.event-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.share {
+  position: relative;
+}
+
+.share-compact .share-button {
+  width: 100%;
+  font-size: 0.8rem;
+  padding: 5px 10px;
+}
+
+.share-menu {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(15, 35, 45, 0.15);
+}
+
+.share-item {
+  display: block;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.share-item:hover,
+.share-item:focus-visible {
+  background: #eaf3f5;
+}
+
+.share-note {
+  margin: 4px 10px 2px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ---------- Calendar view ---------- */
+.calendar {
+  margin-top: 20px;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.calendar-header h2 {
+  font-size: 1.1rem;
+}
+
+.calendar-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.calendar-nav .button {
+  padding: 6px 12px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.calendar-weekday {
+  padding: 6px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  min-height: 92px;
+  min-width: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.calendar-day.outside {
+  background: var(--page);
+}
+
+.calendar-day.outside .calendar-date {
+  color: #9aa5b1;
+}
+
+.calendar-day.selected {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+
+.calendar-day-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 8px 2px;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.calendar-date {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.calendar-day.today .calendar-date {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+}
+
+.calendar-dot {
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.calendar-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 2px 6px 6px;
+  list-style: none;
+}
+
+.calendar-chip {
+  display: block;
+  overflow: hidden;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #e1eef1;
+  color: var(--brand-dark);
+  font-size: 0.75rem;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-chip:hover {
+  background: #cfe3e8;
+}
+
+.calendar-chip-time {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.calendar-more {
+  padding: 0 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
 /* ---------- Narrow screens: one view at a time ---------- */
 @media (max-width: 900px) {
   .discover {
@@ -417,5 +678,17 @@ input[type='password'] {
 
   .nav-email {
     display: none;
+  }
+
+  .calendar-day {
+    min-height: 52px;
+  }
+
+  .calendar-chips {
+    display: none;
+  }
+
+  .calendar-dot {
+    display: block;
   }
 }

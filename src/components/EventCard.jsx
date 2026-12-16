@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { formatDay, formatPrice, formatTime } from '../utils/dates';
+import { eventShareText, eventShareUrl } from '../utils/shareLinks';
 import { SaveButton } from './SaveButton';
+import { ShareButton } from './ShareButton';
 
 export function EventCard({ event }) {
   return (
@@ -22,7 +24,10 @@ export function EventCard({ event }) {
           {formatPrice(event.price)}
         </p>
       </div>
-      <SaveButton event={event} />
+      <div className="event-card-actions">
+        <SaveButton event={event} />
+        <ShareButton compact title={event.title} text={eventShareText(event)} url={eventShareUrl(event)} />
+      </div>
     </article>
   );
 }

@@ -43,3 +43,34 @@ export function matchesDateFilter(iso, filter, now = new Date()) {
   }
   return true;
 }
+
+export const SEATTLE_TIME_ZONE = 'America/Los_Angeles';
+
+const seattleParts = new Intl.DateTimeFormat('en-US', {
+  timeZone: SEATTLE_TIME_ZONE,
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: 'numeric',
+  second: 'numeric',
+  hourCycle: 'h23',
+});
+
+// How far Seattle's clock is from UTC at an instant, in ms (negative: Seattle is behind).
+function seattleOffsetAt(ms) {
+  const p = Object.fromEntries(seattleParts.formatToParts(new Date(ms)).map((part) => [part.type, Number(part.value)]));
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms;
+}
+
+// "2026-12-20T19:30:00" (Seattle local time, how every event stores startsAt) -> the real instant.
+// Works the same whatever time zone the browser or server is in.
+export function seattleIsoToDate(iso) {
+  const [datePart, timePart = '00:00:00'] = iso.split('T');
+  const [year, month, day] = datePart.split('-').map(Number);
+  const [hour, minute, second = 0] = timePart.split(':').map(Number);
+  const wallClock = Date.UTC(year, month - 1, day, hour, minute, second);
+  let instant = wallClock;
+  for (let i = 0; i < 2; i += 1) instant = wallClock - seattleOffsetAt(instant);
+  return new Date(instant);
+}

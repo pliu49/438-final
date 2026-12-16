@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchEventById } from '../api/events';
+import { AddToCalendar } from '../components/AddToCalendar';
 import { SaveButton } from '../components/SaveButton';
+import { ShareButton } from '../components/ShareButton';
+import { eventShareText, eventShareUrl } from '../utils/shareLinks';
 import { useUserData } from '../context/UserDataContext';
 import { formatDay, formatPrice, formatTime } from '../utils/dates';
 
@@ -64,12 +67,14 @@ export function EventDetailPage() {
         {event.performers.length > 0 && <p>Featuring {event.performers.join(', ')}</p>}
         <div className="detail-actions">
           <SaveButton event={event} />
+          <ShareButton title={event.title} text={eventShareText(event)} url={eventShareUrl(event)} />
           {event.url && (
             <a className="button button-primary" href={event.url} target="_blank" rel="noreferrer">
               {event.source === 'sample' || event.price ? 'Get tickets' : 'Event page'}
             </a>
           )}
         </div>
+        <AddToCalendar event={event} />
       </article>
     </main>
   );
