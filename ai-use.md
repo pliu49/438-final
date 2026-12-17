@@ -9,7 +9,7 @@ After the AI features (latest, "Add library feed, branch locations and keep-awak
 https://github.com/pliu49/438-final/commit/f567621
 
 Video creation:
-I recorded myself a 2-3 minete speech and asked AI to genetate the video according to that
+I recorded myself a 2-3 minete speech and uploaded many screenshots to Claude. Then it genetats the video according to those files.
 
 ### 1. Chat transcripts
 
