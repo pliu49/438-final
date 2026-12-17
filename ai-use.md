@@ -3,6 +3,13 @@ Extra credit: agentic AI features
 For extra credit, I used Claude, an agentic coding AI, to build the parts of Seattle Scout that go beyond a basic React app. First, the backend: an Express API that serves events to the app as JSON, and a crawler that reads the UW and Seattle Public Library iCal feeds every day, places each venue on the map and saves the events for the API. Then four features on top of it. My Plans has a Calendar view of saved events. Events can be added to Apple Calendar, or Google Calendar, one at a time or all at once. Push reminders, sent through a service worker and the Web Push standard, arrive before each saved event even when the tab is closed. And any event, or the whole plan list, can be shared to social media, messaging apps or email with link-preview cards. The crawler and API were already in my first commit to support Seattle Scout
 
 
+Before the AI features ("Finished project before AI features")
+https://github.com/pliu49/438-final/commit/e755797
+After the AI features (latest, "Add library feed, branch locations and keep-awake ping")
+https://github.com/pliu49/438-final/commit/f567621
+
+Video creation:
+I recorded myself a 2-3 minete speech and asked AI to genetate the video according to that
 
 ### 1. Chat transcripts
 
